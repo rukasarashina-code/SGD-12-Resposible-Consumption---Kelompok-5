@@ -101,11 +101,11 @@ Setelah repo ini menjadi repo utama, anggota lain cukup: `git clone` → `compos
 ## 6. Matriks Pembagian Tugas
 | Anggota | NPM | Tabel | Branch |
 |---|---|---|---|
-| Basunjaya Pradipa Munasir | 2513020072 | `waste_categories` | `feature/waste-categories` |
 | Krisna Pratama Wijaya Kusuma Dinata | 2513020014 | `deposits` (+ inti: auth, users, dashboard) | `feature/deposits` |
 | Ahmad Rafiq Hakim | 2513020081 | `reward_items` | `feature/reward-items` |
 | Khorin Berka Aditya | 2513020068 | `redemptions` — sisi warga (penukaran) | `feature/redemptions-user` |
 | Ahmad Zidane Sholahuddin | 2513020015 | `redemptions` — sisi admin (proses/batal) | `feature/redemptions-admin` |
+| Basunjaya Pradipa Munasir | 2513020072 | `waste_categories` | `feature/waste-categories` |
 
 ### Berkas per anggota
 **Basun — waste_categories**
