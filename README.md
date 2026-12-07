@@ -1,4 +1,4 @@
-# ♻️ Trashpoint — Bank Sampah Digital
+# Trashpoint — Bank Sampah Digital
 
 Aplikasi web full-stack berbasis **Laravel** (PHP 8.x, MySQL, Blade) untuk Proyek Akhir Semester
 Pemrograman Web Full Stack. Tema: **SDG 12 — Responsible Consumption & Production**.
