@@ -1,160 +1,58 @@
-# ♻️ Trashpoint — Bank Sampah Digital
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Aplikasi web full-stack berbasis **Laravel** (PHP 8.x, MySQL, Blade) untuk Proyek Akhir Semester
-Pemrograman Web Full Stack. Tema: **SDG 12 — Responsible Consumption & Production**.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-## 1. Masalah SDGs
-Sampah anorganik rumah tangga jarang dipilah dan berakhir di TPA. Warga tidak punya insentif untuk memilah,
-sementara bank sampah konvensional masih mencatat manual dan rantai pengepulnya panjang.
+## About Laravel
 
-**Solusi:** warga menyetor sampah anorganik terpilah → petugas menimbang & memverifikasi → warga mendapat
-**poin** yang dapat ditukar **sembako**.
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-## 2. Business Value
-| Pemangku kepentingan | Nilai |
-|---|---|
-| Warga | Sampah terpilah bernilai ekonomi (Rp/kg → poin) yang bisa ditukar kebutuhan pokok. |
-| Bank sampah / petugas | Pencatatan digital, verifikasi berbasis timbangan, stok hadiah terpantau. |
-| Pemerintah desa / CSR | Dashboard terukur: total kg terkumpul, **nilai ekonomi sampah (Rp)**, poin diterbitkan. |
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-Nilai bisnis tercermin langsung di fitur: `estimated_value` (Rp) dan `points_earned` dihitung otomatis
-saat verifikasi, dan dirangkum pada dashboard admin & warga.
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-## 3. Alur Transaksi Inti (MVP)
-```
-Warga setor sampah (deposits: pending)
-   └─> Admin timbang & verifikasi  → poin = floor(berat × poin/kg), saldo warga bertambah (transaksi DB atomik)
-        └─> Warga tukar poin di katalog (redemptions: pending) → saldo dipotong, stok dikurangi (row-locking)
-             ├─> Admin tandai SELESAI (barang diserahkan)
-             └─> Admin BATALKAN → poin dikembalikan & stok dipulihkan
-```
+## Learning Laravel
 
-## 4. ERD
-```mermaid
-erDiagram
-    users ||--o{ deposits : "menyetor"
-    users ||--o{ redemptions : "menukar"
-    users ||--o{ deposits : "verified_by"
-    users ||--o{ redemptions : "processed_by"
-    waste_categories ||--o{ deposits : "dikategorikan"
-    reward_items ||--o{ redemptions : "ditukar"
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
 
-    users { bigint id PK
-        string name
-        string email
-        string role "admin|warga"
-        bigint points_balance }
-    waste_categories { bigint id PK
-        string name
-        string slug
-        int price_per_kg
-        int points_per_kg
-        bool is_active }
-    deposits { bigint id PK
-        bigint user_id FK
-        bigint waste_category_id FK
-        decimal weight_kg
-        decimal verified_weight_kg
-        int estimated_value
-        int points_earned
-        string status "pending|verified|rejected"
-        bigint verified_by FK }
-    reward_items { bigint id PK
-        string name
-        int points_cost
-        int stock
-        bool is_active }
-    redemptions { bigint id PK
-        string code UK
-        bigint user_id FK
-        bigint reward_item_id FK
-        int quantity
-        int points_spent
-        string status "pending|completed|cancelled"
-        bigint processed_by FK }
-```
-> Untuk laporan PDF, ekspor diagram di atas ke gambar (mermaid.live) dan simpan di `docs/erd.png`.
+In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-## 5. Instalasi Lokal
-Prasyarat: PHP ≥ 8.2, Composer, MySQL.
+You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
 
-**Opsi A — otomatis** (dari folder ZIP ini): `bash scripts/install.sh`
+## Agentic Development
 
-**Opsi B — manual**
-```bash
-composer create-project laravel/laravel trashpoint
-# salin folder app, database, public, resources, routes, tests + .env.example dari repo ini (timpa file yang sama)
-cd trashpoint
-cp .env.example .env && php artisan key:generate
-# buat database "trashpoint" di MySQL, sesuaikan DB_USERNAME / DB_PASSWORD di .env
-php artisan migrate:fresh --seed
-php artisan serve
-```
-Setelah repo ini menjadi repo utama, anggota lain cukup: `git clone` → `composer install` → langkah `.env` → `migrate --seed`.
-
-**Akun demo** (password semua: `password`)
-- Admin: `admin@trashpoint.test`
-- Warga: `siti@trashpoint.test`, `budi@trashpoint.test`, `dewi@trashpoint.test`
-
-**Menjalankan test:** `php artisan test`
-
-## 6. Matriks Pembagian Tugas
-| Anggota | NPM | Tabel | Branch |
-|---|---|---|---|
-| Basunjaya Pradipa Munasir | 2513020072 | `waste_categories` | `feature/waste-categories` |
-| Krisna Pratama Wijaya Kusuma Dinata | 2513020014 | `deposits` (+ inti: auth, users, dashboard) | `feature/deposits` |
-| Ahmad Rafiq Hakim | 2513020081 | `reward_items` | `feature/reward-items` |
-| Khorin Berka Aditya | 2513020068 | `redemptions` — sisi warga (penukaran) | `feature/redemptions-user` |
-| Ahmad Zidane Sholahuddin | 2513020015 | `redemptions` — sisi admin (proses/batal) | `feature/redemptions-admin` |
-
-### Berkas per anggota
-**Basun — waste_categories**
-`database/migrations/..000002_create_waste_categories_table.php` · `app/Models/WasteCategory.php` ·
-`app/Http/Controllers/WasteCategoryController.php` · `database/factories/WasteCategoryFactory.php` ·
-`database/seeders/WasteCategorySeeder.php` · `resources/views/waste-categories/*`
-
-**Krisna — deposits + inti**
-`..000001_add_trashpoint_fields_to_users_table.php` · `..000003_create_deposits_table.php` · `app/Models/{User,Deposit}.php` ·
-`app/Http/Controllers/{AuthController,DashboardController,DepositController}.php` ·
-`app/Http/Controllers/Admin/DepositVerificationController.php` · `app/Http/Middleware/AdminOnly.php` ·
-`database/factories/DepositFactory.php` · `database/seeders/{UserSeeder,DepositSeeder,DatabaseSeeder}.php` ·
-`routes/web.php` · `resources/views/{layouts,partials,auth,deposits}/*`, `dashboard.blade.php` · `public/css/trashpoint.css` ·
-`tests/Feature/DepositVerificationTest.php`
-
-**Hakim — reward_items**
-`..000004_create_reward_items_table.php` · `app/Models/RewardItem.php` · `app/Http/Controllers/RewardItemController.php` ·
-`database/factories/RewardItemFactory.php` · `database/seeders/RewardItemSeeder.php` · `resources/views/reward-items/*`
-
-**Khorin — redemptions (warga)**
-`..000005_create_redemptions_table.php` · `app/Models/Redemption.php` (relasi + `place()` potong poin & stok atomik) ·
-`app/Http/Controllers/RedemptionController.php` · `database/factories/RedemptionFactory.php` ·
-`database/seeders/RedemptionSeeder.php` · `resources/views/redemptions/index.blade.php` · `tests/Feature/RedemptionTest.php`
-
-**Zidane — redemptions (admin)**
-`app/Models/Concerns/HandlesRedemptionProcessing.php` (`complete()`, `cancel()` + refund) ·
-`app/Http/Controllers/Admin/RedemptionController.php` · `resources/views/admin/redemptions/index.blade.php`
-
-## 7. Git Workflow (wajib diikuti)
-- Dilarang push langsung ke `main` / `develop`. Kerja di `feature/*`, merge via **Pull Request ke `develop`**, minimal **1 approval** anggota lain.
-- Kolaborator dosen: **@rudyekoprasetya** (undang sejak minggu pertama).
-- Pesan commit: `feat:`, `fix:`, `docs:`, `refactor:`.
-
-**Urutan yang disarankan** (karena ada ketergantungan FK): Krisna push inti (users + auth + layout) dulu →
-Basun & Hakim → Krisna (deposits) → Khorin → Zidane.
+Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
 
 ```bash
-# Setup awal (1 orang): push kode ini ke GitHub, buat branch develop dari main
-git checkout -b develop && git push -u origin develop
+composer require laravel/boost --dev
 
-# Harian (tiap anggota, contoh Basun)
-git checkout develop && git pull origin develop
-git checkout -b feature/waste-categories
-git add <berkas milik sendiri>
-git commit -m "feat: menambahkan CRUD kategori sampah beserta validasi"
-git push origin feature/waste-categories     # lalu buka Pull Request -> develop
+php artisan boost:install
 ```
-Contoh pesan commit: `feat: membuat alur verifikasi setoran & penambahan poin` ·
-`fix: memperbaiki pengembalian stok saat penukaran dibatalkan` · `docs: menambahkan ERD pada README`.
 
-> Penilaian individu diaudit dari riwayat commit/PR masing-masing, jadi **setiap anggota wajib commit sendiri
-> dari akunnya**, dan memahami kode di berkas bagiannya.
+Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+
+## Contributing
+
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+
+## Code of Conduct
+
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+
+## Security Vulnerabilities
+
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+
+## License
+
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
