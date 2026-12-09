@@ -78,6 +78,9 @@ erDiagram
 ## 5. Instalasi Lokal
 Prasyarat: PHP ≥ 8.2, Composer, MySQL.
 
+Jika menggunakan Nix, jalankan `nix-shell` di folder repo untuk menyediakan PHP,
+Composer, dan alat MySQL. Server MySQL tetap perlu disiapkan dan dijalankan sendiri.
+
 **Opsi A — otomatis** (dari folder ZIP ini): `bash scripts/install.sh`
 
 **Opsi B — manual**
