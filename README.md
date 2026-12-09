@@ -108,10 +108,6 @@ Setelah repo ini menjadi repo utama, anggota lain cukup: `git clone` → `compos
 | Basunjaya Pradipa Munasir | 2513020072 | `waste_categories` | `feature/waste-categories` |
 
 ### Berkas per anggota
-**Basun — waste_categories**
-`database/migrations/..000002_create_waste_categories_table.php` · `app/Models/WasteCategory.php` ·
-`app/Http/Controllers/WasteCategoryController.php` · `database/factories/WasteCategoryFactory.php` ·
-`database/seeders/WasteCategorySeeder.php` · `resources/views/waste-categories/*`
 
 **Krisna — deposits + inti**
 `..000001_add_trashpoint_fields_to_users_table.php` · `..000003_create_deposits_table.php` · `app/Models/{User,Deposit}.php` ·
@@ -133,6 +129,11 @@ Setelah repo ini menjadi repo utama, anggota lain cukup: `git clone` → `compos
 **Zidane — redemptions (admin)**
 `app/Models/Concerns/HandlesRedemptionProcessing.php` (`complete()`, `cancel()` + refund) ·
 `app/Http/Controllers/Admin/RedemptionController.php` · `resources/views/admin/redemptions/index.blade.php`
+
+**Basun — waste_categories**
+`database/migrations/..000002_create_waste_categories_table.php` · `app/Models/WasteCategory.php` ·
+`app/Http/Controllers/WasteCategoryController.php` · `database/factories/WasteCategoryFactory.php` ·
+`database/seeders/WasteCategorySeeder.php` · `resources/views/waste-categories/*`
 
 ## 7. Git Workflow (wajib diikuti)
 - Dilarang push langsung ke `main` / `develop`. Kerja di `feature/*`, merge via **Pull Request ke `develop`**, minimal **1 approval** anggota lain.
