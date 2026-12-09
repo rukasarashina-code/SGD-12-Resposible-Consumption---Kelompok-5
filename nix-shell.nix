@@ -5,5 +5,6 @@ pkgs.mkShell {
     pkgs.php
     pkgs.php.packages.composer
     pkgs.mysql
+    pkgs.laravel
   ];
 }
