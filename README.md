@@ -101,43 +101,6 @@ Setelah repo ini menjadi repo utama, anggota lain cukup: `git clone` → `compos
 
 **Menjalankan test:** `php artisan test`
 
-## 6. Matriks Pembagian Tugas
-| Anggota | NPM | Tabel | Branch |
-|---|---|---|---|
-| Krisna Pratama Wijaya Kusuma Dinata | 2513020014 | `deposits` (+ inti: auth, users, dashboard) | `feature/deposits` |
-| Ahmad Rafiq Hakim | 2513020081 | `reward_items` | `feature/reward-items` |
-| Khorin Berka Aditya | 2513020068 | `redemptions` — sisi warga (penukaran) | `feature/redemptions-user` |
-| Ahmad Zidane Sholahuddin | 2513020015 | `redemptions` — sisi admin (proses/batal) | `feature/redemptions-admin` |
-| Basunjaya Pradipa Munasir | 2513020072 | `waste_categories` | `feature/waste-categories` |
-
-### Berkas per anggota
-
-**Krisna — deposits + inti**
-`..000001_add_trashpoint_fields_to_users_table.php` · `..000003_create_deposits_table.php` · `app/Models/{User,Deposit}.php` ·
-`app/Http/Controllers/{AuthController,DashboardController,DepositController}.php` ·
-`app/Http/Controllers/Admin/DepositVerificationController.php` · `app/Http/Middleware/AdminOnly.php` ·
-`database/factories/DepositFactory.php` · `database/seeders/{UserSeeder,DepositSeeder,DatabaseSeeder}.php` ·
-`routes/web.php` · `resources/views/{layouts,partials,auth,deposits}/*`, `dashboard.blade.php` · `public/css/trashpoint.css` ·
-`tests/Feature/DepositVerificationTest.php`
-
-**Hakim — reward_items**
-`..000004_create_reward_items_table.php` · `app/Models/RewardItem.php` · `app/Http/Controllers/RewardItemController.php` ·
-`database/factories/RewardItemFactory.php` · `database/seeders/RewardItemSeeder.php` · `resources/views/reward-items/*`
-
-**Khorin — redemptions (warga)**
-`..000005_create_redemptions_table.php` · `app/Models/Redemption.php` (relasi + `place()` potong poin & stok atomik) ·
-`app/Http/Controllers/RedemptionController.php` · `database/factories/RedemptionFactory.php` ·
-`database/seeders/RedemptionSeeder.php` · `resources/views/redemptions/index.blade.php` · `tests/Feature/RedemptionTest.php`
-
-**Zidane — redemptions (admin)**
-`app/Models/Concerns/HandlesRedemptionProcessing.php` (`complete()`, `cancel()` + refund) ·
-`app/Http/Controllers/Admin/RedemptionController.php` · `resources/views/admin/redemptions/index.blade.php`
-
-**Basun — waste_categories**
-`database/migrations/..000002_create_waste_categories_table.php` · `app/Models/WasteCategory.php` ·
-`app/Http/Controllers/WasteCategoryController.php` · `database/factories/WasteCategoryFactory.php` ·
-`database/seeders/WasteCategorySeeder.php` · `resources/views/waste-categories/*`
-
 ## 7. Git Workflow (wajib diikuti)
 - Dilarang push langsung ke `main` / `develop`. Kerja di `feature/*`, merge via **Pull Request ke `develop`**, minimal **1 approval** anggota lain.
 - Kolaborator dosen: **@rudyekoprasetya** (undang sejak minggu pertama).
