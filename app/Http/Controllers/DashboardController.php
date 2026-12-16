@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Deposit;
+use App\Models\Deposit;     
 use App\Models\Redemption;
 use App\Models\User;
 
