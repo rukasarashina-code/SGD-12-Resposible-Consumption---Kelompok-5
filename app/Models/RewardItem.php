@@ -2,29 +2,16 @@
 
 namespace App\Models;
 
-use Database\Factories\RewardItemFactory;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RewardItem extends Model
 {
-    /** @use HasFactory<RewardItemFactory> */
     use HasFactory;
 
-    protected $fillable = [
-        'name',
-        'description',
-        'points_cost',
-        'stock',
-        'image_url',
-        'is_active',
-    ];
+    protected $fillable = ['name', 'description', 'points_cost', 'stock', 'image_url', 'is_active'];
 
-    /**
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -34,27 +21,17 @@ class RewardItem extends Model
         ];
     }
 
-    /**
-     * Relasi ke Redemption. Hanya aktif jika model App\Models\Redemption
-     * sudah ada di project (dibuat di branch/fitur redemptions).
-     */
     public function redemptions(): HasMany
     {
         return $this->hasMany(Redemption::class);
     }
 
-    /**
-     * Hanya reward yang aktif.
-     */
-    public function scopeActive(Builder $query): Builder
+    public function scopeActive($query)
     {
         return $query->where('is_active', true);
     }
 
-    /**
-     * Reward yang aktif dan masih ada stok.
-     */
-    public function scopeAvailable(Builder $query): Builder
+    public function scopeAvailable($query)
     {
         return $query->active()->where('stock', '>', 0);
     }

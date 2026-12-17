@@ -1,4 +1,4 @@
-# Trashpoint — Bank Sampah Digital
+# ♻️ Trashpoint — Bank Sampah Digital
 
 Aplikasi web full-stack berbasis **Laravel** (PHP 8.x, MySQL, Blade) untuk Proyek Akhir Semester
 Pemrograman Web Full Stack. Tema: **SDG 12 — Responsible Consumption & Production**.
@@ -76,30 +76,59 @@ erDiagram
 > Untuk laporan PDF, ekspor diagram di atas ke gambar (mermaid.live) dan simpan di `docs/erd.png`.
 
 ## 5. Instalasi Lokal
-Prasyarat: PHP ≥ 8.2, Composer, MySQL.
+Prasyarat: **PHP 8.4+** (sesuai `composer.lock`), Composer, MySQL.
 
-Jika menggunakan Nix, jalankan `nix-shell` di folder repo untuk menyediakan PHP,
-Composer, dan alat MySQL. Server MySQL tetap perlu disiapkan dan dijalankan sendiri.
-
-**Opsi A — otomatis** (dari folder ZIP ini): `bash scripts/install.sh`
-
-**Opsi B — manual**
 ```bash
-composer create-project laravel/laravel trashpoint
-# salin folder app, database, public, resources, routes, tests + .env.example dari repo ini (timpa file yang sama)
-cd trashpoint
+git clone https://github.com/rukasarashina-code/SGD-12-Resposible-Consumption---Kelompok-5.git
+cd SGD-12-Resposible-Consumption---Kelompok-5
+composer install
 cp .env.example .env && php artisan key:generate
 # buat database "trashpoint" di MySQL, sesuaikan DB_USERNAME / DB_PASSWORD di .env
 php artisan migrate:fresh --seed
 php artisan serve
 ```
-Setelah repo ini menjadi repo utama, anggota lain cukup: `git clone` → `composer install` → langkah `.env` → `migrate --seed`.
 
 **Akun demo** (password semua: `password`)
 - Admin: `admin@trashpoint.test`
 - Warga: `siti@trashpoint.test`, `budi@trashpoint.test`, `dewi@trashpoint.test`
 
-**Menjalankan test:** `php artisan test`
+**Menjalankan test:** `php artisan test` (21 test: verifikasi setoran, penukaran poin, CRUD reward items, smoke test semua halaman).
+
+## 6. Matriks Pembagian Tugas
+| Anggota | NPM | Tabel | Branch |
+|---|---|---|---|
+| Basunjaya Pradipa Munasir | 2513020072 | `waste_categories` | `feature/waste-categories` |
+| Krisna Pratama Wijaya Kusuma Dinata | 2513020014 | `deposits` (+ inti: auth, users, dashboard) | `feature/deposits` |
+| Ahmad Rafiq Hakim | 2513020081 | `reward_items` | `feature/reward-items` |
+| Khorin Berka Aditya | 2513020068 | `redemptions` — sisi warga (penukaran) | `feature/redemptions-user` |
+| Ahmad Zidane Sholahuddin | 2513020015 | `redemptions` — sisi admin (proses/batal) | `feature/redemptions-admin` |
+
+### Berkas per anggota
+**Basun — waste_categories**
+`database/migrations/..000002_create_waste_categories_table.php` · `app/Models/WasteCategory.php` ·
+`app/Http/Controllers/WasteCategoryController.php` · `database/factories/WasteCategoryFactory.php` ·
+`database/seeders/WasteCategorySeeder.php` · `resources/views/waste-categories/*`
+
+**Krisna — deposits + inti**
+`..000001_add_trashpoint_fields_to_users_table.php` · `..000003_create_deposits_table.php` · `app/Models/{User,Deposit}.php` ·
+`app/Http/Controllers/{AuthController,DashboardController,DepositController}.php` ·
+`app/Http/Controllers/Admin/DepositVerificationController.php` · `app/Http/Middleware/AdminOnly.php` ·
+`database/factories/DepositFactory.php` · `database/seeders/{UserSeeder,DepositSeeder,DatabaseSeeder}.php` ·
+`routes/web.php` · `resources/views/{layouts,partials,auth,deposits}/*`, `dashboard.blade.php` · `public/css/trashpoint.css` ·
+`tests/Feature/DepositVerificationTest.php`
+
+**Hakim — reward_items**
+`database/migrations/2026_01_01_000004_create_reward_items_table.php` · `app/Models/RewardItem.php` · `app/Http/Controllers/RewardItemController.php` ·
+`database/factories/RewardItemFactory.php` · `database/seeders/RewardItemSeeder.php` · `resources/views/reward-items/*` · `tests/Feature/RewardItemTest.php`
+
+**Khorin — redemptions (warga)**
+`..000005_create_redemptions_table.php` · `app/Models/Redemption.php` (relasi + `place()` potong poin & stok atomik) ·
+`app/Http/Controllers/RedemptionController.php` · `database/factories/RedemptionFactory.php` ·
+`database/seeders/RedemptionSeeder.php` · `resources/views/redemptions/index.blade.php` · `tests/Feature/RedemptionTest.php`
+
+**Zidane — redemptions (admin)**
+`app/Models/Concerns/HandlesRedemptionProcessing.php` (`complete()`, `cancel()` + refund) ·
+`app/Http/Controllers/Admin/RedemptionController.php` · `resources/views/admin/redemptions/index.blade.php`
 
 ## 7. Git Workflow (wajib diikuti)
 - Dilarang push langsung ke `main` / `develop`. Kerja di `feature/*`, merge via **Pull Request ke `develop`**, minimal **1 approval** anggota lain.

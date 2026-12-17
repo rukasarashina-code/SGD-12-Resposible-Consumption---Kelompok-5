@@ -3,78 +3,70 @@
 namespace App\Http\Controllers;
 
 use App\Models\RewardItem;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class RewardItemController extends Controller
 {
-    public function index(): View
+    /** Warga: katalog sembako yang bisa ditukar dengan poin. */
+    public function catalog()
     {
-        $rewardItems = RewardItem::query()->latest()->paginate(10);
+        $items = RewardItem::active()->orderByDesc('stock')->orderBy('points_cost')->get();
 
-        return view('reward_items.index', compact('rewardItems'));
+        return view('reward-items.catalog', compact('items'));
     }
 
-    public function create(): View
+    // ---------- Admin CRUD ----------
+    public function index()
     {
-        return view('reward_items.create');
+        return view('reward-items.index', [
+            'items' => RewardItem::withCount('redemptions')->orderBy('name')->paginate(10),
+        ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function create()
     {
-        $data = $this->validated($request);
-
-        RewardItem::create($data);
-
-        return redirect()
-            ->route('reward-items.index')
-            ->with('success', 'Reward berhasil ditambahkan.');
+        return view('reward-items.create', ['item' => new RewardItem(['is_active' => true, 'stock' => 0])]);
     }
 
-    public function show(RewardItem $rewardItem): View
+    public function store(Request $request)
     {
-        return view('reward_items.show', compact('rewardItem'));
+        RewardItem::create($this->validated($request));
+
+        return redirect()->route('admin.reward-items.index')->with('success', 'Hadiah berhasil ditambahkan.');
     }
 
-    public function edit(RewardItem $rewardItem): View
+    public function edit(RewardItem $rewardItem)
     {
-        return view('reward_items.edit', compact('rewardItem'));
+        return view('reward-items.edit', ['item' => $rewardItem]);
     }
 
-    public function update(Request $request, RewardItem $rewardItem): RedirectResponse
+    public function update(Request $request, RewardItem $rewardItem)
     {
         $rewardItem->update($this->validated($request));
 
-        return redirect()
-            ->route('reward-items.show', $rewardItem)
-            ->with('success', 'Reward berhasil diperbarui.');
+        return redirect()->route('admin.reward-items.index')->with('success', 'Hadiah berhasil diperbarui.');
     }
 
-    public function destroy(RewardItem $rewardItem): RedirectResponse
+    public function destroy(RewardItem $rewardItem)
     {
+        if ($rewardItem->redemptions()->exists()) {
+            return back()->withErrors(['delete' => 'Hadiah sudah pernah ditukar. Nonaktifkan saja agar riwayat tetap utuh.']);
+        }
+
         $rewardItem->delete();
 
-        return redirect()
-            ->route('reward-items.index')
-            ->with('success', 'Reward berhasil dihapus.');
+        return back()->with('success', 'Hadiah dihapus.');
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     private function validated(Request $request): array
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'points_cost' => ['required', 'integer', 'min:1'],
-            'stock' => ['required', 'integer', 'min:0'],
+            'name' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'points_cost' => ['required', 'integer', 'min:1', 'max:10000000'],
+            'stock' => ['required', 'integer', 'min:0', 'max:100000'],
             'image_url' => ['nullable', 'url', 'max:2048'],
-            'is_active' => ['nullable', 'boolean'],
         ]);
-
-        // Checkbox yang tidak dicentang tidak dikirim browser.
         $data['is_active'] = $request->boolean('is_active');
 
         return $data;

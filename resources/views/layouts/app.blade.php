@@ -1,54 +1,38 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<!doctype html>
+<html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Reward Items') - {{ config('app.name', 'Laravel') }}</title>
-    <style>
-        :root { --bg:#f5f7f5; --card:#fff; --text:#1d2b21; --muted:#5f6f64; --brand:#2e7d32; --danger:#c62828; --line:#dfe6e0; }
-        @media (prefers-color-scheme: dark) {
-            :root { --bg:#121a14; --card:#1b261e; --text:#e8f0ea; --muted:#9db0a2; --brand:#66bb6a; --danger:#ef5350; --line:#2c3b30; }
-        }
-        * { box-sizing: border-box; }
-        body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
-        .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
-        .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; }
-        h1 { margin:0 0 16px; font-size:1.5rem; }
-        table { width:100%; border-collapse:collapse; }
-        th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); }
-        .btn { display:inline-block; padding:8px 14px; border-radius:8px; border:1px solid var(--brand); background:var(--brand); color:#fff; text-decoration:none; cursor:pointer; font-size:.9rem; }
-        .btn.secondary { background:transparent; color:var(--brand); }
-        .btn.danger { background:var(--danger); border-color:var(--danger); }
-        .actions { display:flex; gap:6px; flex-wrap:wrap; }
-        .actions form { margin:0; }
-        .flash { padding:10px 14px; border-radius:8px; background:#e8f5e9; color:#1b5e20; margin-bottom:16px; }
-        .errors { padding:10px 14px; border-radius:8px; background:#ffebee; color:#b71c1c; margin-bottom:16px; }
-        .field { margin-bottom:14px; }
-        label { display:block; margin-bottom:4px; font-weight:600; }
-        input[type=text], input[type=number], input[type=url], textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
-        .badge { padding:2px 8px; border-radius:999px; font-size:.8rem; background:var(--line); }
-        .badge.on { background:#c8e6c9; color:#1b5e20; }
-        .muted { color:var(--muted); }
-        .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:8px; flex-wrap:wrap; }
-        .scroll { overflow-x:auto; }
-    </style>
+    <title>@yield('title', 'Trashpoint') · Trashpoint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/trashpoint.css') }}">
 </head>
 <body>
-<div class="wrap">
-    @if (session('success'))
-        <div class="flash">{{ session('success') }}</div>
-    @endif
-    @if ($errors->any())
-        <div class="errors">
-            <ul style="margin:0;padding-left:18px">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+@auth
+    @php $admin = auth()->user()->isAdmin(); @endphp
+    <aside class="side">
+        <div class="brand"><i></i> Trashpoint</div>
+        <a class="nav {{ request()->routeIs('dashboard') ? 'on' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
+        <a class="nav {{ request()->routeIs('deposits.*') ? 'on' : '' }}" href="{{ route('deposits.index') }}">{{ $admin ? 'Verifikasi Setoran' : 'Setoran Saya' }}</a>
+        <a class="nav {{ request()->routeIs('waste-categories.*', 'admin.waste-categories.*') ? 'on' : '' }}" href="{{ route('waste-categories.index') }}">{{ $admin ? 'Kategori Sampah' : 'Harga Sampah' }}</a>
+        @if($admin)
+            <a class="nav {{ request()->routeIs('admin.reward-items.*') ? 'on' : '' }}" href="{{ route('admin.reward-items.index') }}">Katalog Hadiah</a>
+            <a class="nav {{ request()->routeIs('admin.redemptions.*') ? 'on' : '' }}" href="{{ route('admin.redemptions.index') }}">Penukaran Poin</a>
+        @else
+            <a class="nav {{ request()->routeIs('catalog') ? 'on' : '' }}" href="{{ route('catalog') }}">Tukar Poin</a>
+            <a class="nav {{ request()->routeIs('redemptions.*') ? 'on' : '' }}" href="{{ route('redemptions.index') }}">Riwayat Penukaran</a>
+        @endif
+        <div class="who"><b>{{ auth()->user()->name }}</b>{{ $admin ? 'Admin' : number_format(auth()->user()->points_balance, 0, ',', '.').' poin' }}
+            <form method="POST" action="{{ route('logout') }}" style="margin-top:.6rem">@csrf<button class="btn alt sm" style="color:#fff;border-color:#3a5c44">Keluar</button></form>
         </div>
-    @endif
-
-    @yield('content')
-</div>
+    </aside>
+    <main class="main">
+        @include('partials.flash')
+        @yield('content')
+    </main>
+@else
+    <main class="auth">@include('partials.flash') @yield('content')</main>
+@endauth
 </body>
 </html>
