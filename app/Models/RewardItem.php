@@ -10,7 +10,7 @@ class RewardItem extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'description', 'points_cost', 'stock', 'image_url', 'is_active'];
+    protected $fillable = ['name', 'description', 'points_cost', 'stock', 'is_active'];
 
     protected function casts(): array
     {
@@ -29,11 +29,6 @@ class RewardItem extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
-    }
-
-    public function scopeAvailable($query)
-    {
-        return $query->active()->where('stock', '>', 0);
     }
 
     public function isAvailable(): bool

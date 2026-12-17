@@ -1,0 +1,6 @@
+1. Pastikan sudah di branch: git checkout feature/reward-items  (lalu git pull)
+2. Ekstrak ZIP ini ke ROOT proyek, timpa semua file yang sama.
+3. Hapus file di HAPUS_FILE_INI.txt  (git rm -r resources/views/admin/redemption)
+4. composer install && cp .env.example .env && php artisan key:generate
+5. php artisan migrate:fresh --seed && php artisan test   (harus 21 test lolos)
+6. git add . && git commit -m "fix: perbaiki konflik & lengkapi file proyek" && git push origin feature/reward-items

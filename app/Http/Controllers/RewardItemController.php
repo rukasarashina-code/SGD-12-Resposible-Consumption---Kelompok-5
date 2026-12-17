@@ -65,7 +65,6 @@ class RewardItemController extends Controller
             'description' => ['nullable', 'string', 'max:500'],
             'points_cost' => ['required', 'integer', 'min:1', 'max:10000000'],
             'stock' => ['required', 'integer', 'min:0', 'max:100000'],
-            'image_url' => ['nullable', 'url', 'max:2048'],
         ]);
         $data['is_active'] = $request->boolean('is_active');
 

@@ -7,7 +7,6 @@
 @forelse($items as $i)
     @php $can = $i->isAvailable() && $balance >= $i->points_cost; @endphp
     <div class="card reward {{ $i->stock < 1 ? 'off' : '' }}">
-        @if($i->image_url)<img src="{{ $i->image_url }}" alt="{{ $i->name }}" style="width:100%;height:130px;object-fit:cover;border-radius:10px">@endif
         <h2>{{ $i->name }}</h2><div class="muted">{{ $i->description }}</div>
         <div class="cost">{{ number_format($i->points_cost, 0, ',', '.') }} poin</div>
         <small class="muted">{{ $i->stock > 0 ? 'Stok: '.$i->stock : 'Stok habis' }}</small>

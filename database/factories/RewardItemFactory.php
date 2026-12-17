@@ -13,18 +13,7 @@ class RewardItemFactory extends Factory
             'description' => fake()->sentence(),
             'points_cost' => fake()->numberBetween(50, 700),
             'stock' => fake()->numberBetween(5, 50),
-            'image_url' => null,
             'is_active' => true,
         ];
-    }
-
-    public function inactive(): static
-    {
-        return $this->state(fn () => ['is_active' => false]);
-    }
-
-    public function outOfStock(): static
-    {
-        return $this->state(fn () => ['stock' => 0]);
     }
 }

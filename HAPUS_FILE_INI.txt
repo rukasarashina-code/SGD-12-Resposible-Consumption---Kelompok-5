@@ -1,0 +1,2 @@
+Hapus folder/file ini dari proyek asli (duplikat dari folder lama yang salah nama):
+resources/views/admin/redemption/index.blade.php
