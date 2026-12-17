@@ -3,29 +3,40 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Deposit;
+use App\Models\Redemption;
 use Illuminate\Http\Request;
 
-class DepositVerificationController extends Controller
+class RedemptionController extends Controller
 {
-    public function verify(Request $request, Deposit $deposit)
+    public function index(Request $request)
     {
-        $data = $request->validate([
-            'verified_weight_kg' => ['required', 'numeric', 'min:0.1', 'max:500'],
-        ]);
+        $query = Redemption::with(['user', 'item'])->latest();
 
-        $deposit->verify($request->user(), (float) $data['verified_weight_kg']);
+        if (in_array($request->query('status'), [Redemption::STATUS_PENDING, Redemption::STATUS_COMPLETED, Redemption::STATUS_CANCELLED], true)) {
+            $query->where('status', $request->query('status'));
+        }
 
-        return redirect()->route('deposits.show', $deposit)
-            ->with('success', "Setoran terverifikasi. {$deposit->points_earned} poin ditambahkan ke saldo warga.");
+        if ($search = trim((string) $request->query('q'))) {
+            $query->where(fn ($q) => $q->where('code', 'like', "%{$search}%")
+                ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")));
+        }
+
+        return view('admin.redemptions.index', ['redemptions' => $query->paginate(10)->withQueryString()]);
     }
 
-    public function reject(Request $request, Deposit $deposit)
+    public function complete(Request $request, Redemption $redemption)
+    {
+        $redemption->complete($request->user());
+
+        return back()->with('success', "Penukaran {$redemption->code} ditandai selesai.");
+    }
+
+    public function cancel(Request $request, Redemption $redemption)
     {
         $data = $request->validate(['reason' => ['required', 'string', 'max:300']]);
 
-        $deposit->reject($request->user(), $data['reason']);
+        $redemption->cancel($request->user(), $data['reason']);
 
-        return redirect()->route('deposits.show', $deposit)->with('success', 'Setoran ditolak.');
+        return back()->with('success', "Penukaran {$redemption->code} dibatalkan. Poin dikembalikan & stok dipulihkan.");
     }
 }
